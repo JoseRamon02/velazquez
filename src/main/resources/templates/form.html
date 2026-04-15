@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+
+        <title th:text="${modoEdicion} ? 'Editar pedido' : 'Nuevo pedido'"></title>
+
+        <style>
+
+            body{
+                font-family:'Segoe UI',sans-serif;
+                background:#fff6f9;
+            }
+
+            h1{
+                text-align:center;
+                color:#ff6f9a;
+            }
+
+            form{
+                width:400px;
+                margin:auto;
+                background:white;
+                padding:25px;
+                border-radius:10px;
+                box-shadow:0px 5px 15px rgba(0,0,0,0.1);
+            }
+
+            .campo{
+                margin-bottom:15px;
+            }
+
+            label{
+                font-weight:bold;
+            }
+
+            input,select{
+                width:100%;
+                padding:8px;
+                border:1px solid #ddd;
+                border-radius:5px;
+            }
+
+            button{
+                background:#ff8fb1;
+                border:none;
+                color:white;
+                padding:10px;
+                width:100%;
+                border-radius:6px;
+                cursor:pointer;
+                font-size:15px;
+            }
+
+            button:hover{
+                background:#ff6f9a;
+            }
+
+            a{
+                display:block;
+                text-align:center;
+                margin-top:10px;
+                text-decoration:none;
+                color:#555;
+            }
+
+            .error{
+                color:red;
+                font-size:13px;
+            }
+
+            .toast {
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #ff6b81;
+                color: white;
+                padding: 12px 20px;
+                border-radius: 8px;
+                box-shadow: 0px 4px 12px rgba(0,0,0,0.2);
+                font-weight: bold;
+                z-index: 1000;
+                animation: aparecer 0.5s ease;
+            }
+
+            @keyframes aparecer {
+                from {
+                    opacity: 0;
+                    transform: translateY(-20px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .topbar{
+                display:flex;
+                justify-content:space-between;
+                align-items:center;
+                background:#ffd6e0;
+                padding:12px 20px;
+                border-bottom:2px solid #ff8fb1;
+                font-family:'Segoe UI', sans-serif;
+            }
+
+            .topbar .bienvenida{
+                font-weight:bold;
+                color:#444;
+            }
+
+            .topbar b{
+                color:#ff4f87;
+            }
+
+            .topbar a{
+                background:#ff8fb1;
+                color:white;
+                padding:6px 12px;
+                border-radius:6px;
+                text-decoration:none;
+                font-size:14px;
+            }
+
+            .topbar a:hover{
+                background:#ff6f9a;
+            }
+
+        </style>
+
+    </head>
+
+    <body>
+
+        <div class="topbar">
+            <div class="bienvenida">
+                👋 Bienvenido, <b th:text="${usuario.nombre}"></b>
+            </div>
+
+            <a href="/logout">Cerrar sesión</a>
+        </div>
+
+        <h1 th:text="${modoEdicion} ? 'Editar pedido 🍰' : 'Nuevo pedido 🍩'"></h1>
+
+        <form th:action="@{/guardar}" th:object="${pedido}" method="post">
+            <div th:if="${#fields.hasErrors('cantidad')}" class="toast">
+                ⚠️ La cantidad debe ser mayor que 0
+            </div>
+
+            <input type="hidden" th:field="*{id}" />
+
+            <div class="campo">
+                <label>Cantidad</label>
+                <input type="number" min="1" th:field="*{cantidad}">
+            </div>
+
+            <div class="campo">
+                <label>Producto</label>
+                <select th:field="*{tipoProducto}">
+                    <option value="">Selecciona</option>
+                    <option th:each="t : ${tipos}" th:value="${t}" th:text="${t}"></option>
+                </select>
+            </div>
+
+            <button type="submit"
+                    th:text="${modoEdicion} ? 'Actualizar pedido' : 'Crear pedido'"></button>
+
+            <a th:href="@{/lista}">Cancelar</a>
+
+        </form>
+        <script>
+            setTimeout(() => {
+                const toast = document.querySelector(".toast");
+                if (toast) {
+                    toast.style.display = "none";
+                }
+            }, 3000); // desaparece después de 3 segundos
+        </script>
+    </body>
+</html>
